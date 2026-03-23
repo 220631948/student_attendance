@@ -2,13 +2,13 @@ package com.schoolattendance.facade;
 
 import com.schoolattendance.domain.Detention;
 import com.schoolattendance.domain.Scholar;
+import com.schoolattendance.factory.DetentionFactory;
 import com.schoolattendance.repository.DetentionRepository;
 import com.schoolattendance.service.AttendanceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
-import java.util.UUID;
 
 /**
  * Facade for complex detention management logic.
@@ -36,14 +36,7 @@ public class DetentionFacade {
     }
 
     private void assignDetention(Scholar scholar, String reason) {
-        // Detention still uses a UUID for ID as per previous structure, but manually provided.
-        Detention detention = new Detention.Builder()
-                .setId(UUID.randomUUID().toString())
-                .setScholar(scholar)
-                .setReason(reason)
-                .setDate(LocalDate.now())
-                .setCompleted(false)
-                .build();
+        Detention detention = DetentionFactory.createDetention(scholar, reason);
         detentionRepository.save(detention);
     }
 }

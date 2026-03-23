@@ -2,10 +2,12 @@ package com.schoolattendance.mapper;
 
 import com.schoolattendance.domain.Scholar;
 import com.schoolattendance.dto.ScholarDTO;
+import com.schoolattendance.factory.ScholarFactory;
 import org.springframework.stereotype.Component;
 
 /**
  * Mapper for Scholar entity and DTO.
+ * SOLID Principle: Single Responsibility (SRP) - purpose is data mapping.
  */
 @Component
 public class ScholarMapper {
@@ -23,13 +25,15 @@ public class ScholarMapper {
 
     public Scholar toEntity(ScholarDTO scholarDTO) {
         if (scholarDTO == null) return null;
-        return new Scholar.Builder()
-                .setCemisNumber(scholarDTO.getCemisNumber())
-                .setFirstName(scholarDTO.getFirstName())
-                .setLastName(scholarDTO.getLastName())
-                .setGrade(scholarDTO.getGrade())
-                .setEmail(scholarDTO.getEmail())
-                .setPhoto(scholarDTO.getPhoto())
-                .build();
+        
+        // Use Factory Pattern for validated creation
+        return ScholarFactory.createScholar(
+                scholarDTO.getCemisNumber(),
+                scholarDTO.getFirstName(),
+                scholarDTO.getLastName(),
+                scholarDTO.getGrade(),
+                scholarDTO.getEmail(),
+                scholarDTO.getPhoto()
+        );
     }
 }

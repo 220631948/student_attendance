@@ -6,15 +6,12 @@ import jakarta.persistence.Id;
 @Entity
 public class Module {
     @Id
-    private final String moduleCode;
-    private final String moduleName;
-    private final String description;
+    private String moduleCode;
+    private String moduleName;
+    private String description;
 
     // JPA requires a no-arg constructor
-    protected Module() {
-        this.moduleCode = null;
-        this.moduleName = null;
-        this.description = null;
+    public Module() {
     }
 
     private Module(Builder builder) {

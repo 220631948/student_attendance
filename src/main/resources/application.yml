@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: school-attendance
+  datasource:
+    url: jdbc:mysql://localhost:3306/school_attendance?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: root
+    password: password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework: INFO
+    com.schoolattendance: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+app:
+  jwt:
+    # dev default: base64 of 'dev-default-secret-key-for-school-attendance-app'
+    secret: ${JWT_SECRET:ZGV2LWRlZmF1bHQtc2VjcmV0LWtleS1mb3Itc2Nob29sLWF0dGVuZGFuY2UtYXBw}
+    expiration-ms: 900000           # 15m
+    refresh-expiration-ms: 604800000 # 7d
+  cors:
+    allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}

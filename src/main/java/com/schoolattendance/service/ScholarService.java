@@ -1,38 +1,26 @@
 package com.schoolattendance.service;
 
 import com.schoolattendance.domain.Scholar;
-import com.schoolattendance.repository.ScholarRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
+import org.springframework.security.access.prepost.PreAuthorize;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Service for Scholar management.
+ * Interface for Scholar management (DIP).
  */
-@Service
-public class ScholarService {
-    private final ScholarRepository repository;
+public interface ScholarService {
+    @PreAuthorize("hasRole('ADMIN')")
+    Scholar save(Scholar scholar);
 
-    @Autowired
-    public ScholarService(ScholarRepository repository) {
-        this.repository = repository;
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    Optional<Scholar> findByCemisNumber(String cemisNumber);
 
-    public Scholar save(Scholar scholar) {
-        return repository.save(scholar);
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    List<Scholar> findAll();
 
-    public Optional<Scholar> findByCemisNumber(String cemisNumber) {
-        return repository.findById(cemisNumber);
-    }
+    @PreAuthorize("hasRole('ADMIN')")
+    void deleteByCemisNumber(String cemisNumber);
 
-    public List<Scholar> findAll() {
-        return repository.findAll();
-    }
-
-    public void deleteByCemisNumber(String cemisNumber) {
-        repository.deleteById(cemisNumber);
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    int count();
 }

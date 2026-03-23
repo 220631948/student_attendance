@@ -14,27 +14,21 @@ import com.schoolattendance.util.Helper;
 public class Attendance {
     @Id
     @Column(length = 50)
-    private final String attendanceId;
+    private String attendanceId;
 
     @ManyToOne
     @JoinColumn(name = "scholar_cemis_number")
-    private final Scholar scholar;
+    private Scholar scholar;
 
-    private final LocalDate attendanceDate;
-    private final LocalTime time;
-    private final String reason;
+    private LocalDate attendanceDate;
+    private LocalTime time;
+    private String reason;
 
     @Enumerated(EnumType.STRING)
-    private final AttendanceStatus status;
+    private AttendanceStatus status;
 
     // JPA requires a no-arg constructor
-    protected Attendance() {
-        this.attendanceId = null;
-        this.scholar = null;
-        this.attendanceDate = null;
-        this.time = null;
-        this.reason = null;
-        this.status = null;
+    public Attendance() {
     }
 
     private Attendance(Builder builder) {

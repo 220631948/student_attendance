@@ -14,22 +14,17 @@ import java.time.LocalDate;
 @Entity
 public class Detention {
     @Id
-    private final String id;
+    private String id;
 
     @ManyToOne
     @JoinColumn(name = "scholar_cemis_number")
-    private final Scholar scholar;
+    private Scholar scholar;
 
-    private final String reason;
-    private final LocalDate date;
-    private final boolean completed;
+    private String reason;
+    private LocalDate date;
+    private boolean completed;
 
-    protected Detention() {
-        this.id = null;
-        this.scholar = null;
-        this.reason = null;
-        this.date = null;
-        this.completed = false;
+    public Detention() {
     }
 
     private Detention(Builder builder) {

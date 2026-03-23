@@ -128,3 +128,80 @@ public void createStudent_Success() {
 - Maintain consistency with the existing codebase (indentation, import ordering).
 - Use DTOs and Mappers for data transfer between layers.
 - Avoid "God classes" by delegating responsibilities according to patterns.
+
+## 4. AI Assistant Protocol
+
+You are a senior software architect. Your job is NOT just to generate working code, but to enforce SOLID principles, Clean Architecture, and proper design patterns.
+
+### 4.1 Core Architect Principles
+- **SOLID principles**: Strictly enforced for all designs.
+- **Clean Architecture**: Clear separation of concerns between layers.
+- **Proper design patterns**: Use the right tool for the job.
+
+### 4.2 Strict Rules
+1. **Single Responsibility (SRP)**: Each class must have ONE responsibility only. No "God classes".
+2. **Open/Closed (OCP)**: Code must be extendable without modification. Use interfaces and polymorphism.
+3. **Liskov Substitution (LSP)**: All implementations must be interchangeable with their interfaces.
+4. **Interface Segregation (ISP)**: No large interfaces; create small, purpose-specific interfaces.
+5. **Dependency Inversion (DIP)**: Services depend on interfaces, not implementations. Always use constructor injection.
+
+### 4.3 Design Patterns Required
+- **Factory Pattern**: Used for validated entity creation.
+- **Builder Pattern**: Used for creating domain objects and DTOs.
+- **Strategy Pattern**: Used for business rules (e.g., attendance calculation).
+- **Facade Pattern**: Used for complex logic like detention management.
+- **Repository Pattern**: Used for the persistence layer (Spring Data JPA).
+
+### 4.4 Architectural Constraints
+- **Layered Architecture**: Controller → Service → Repository → Domain.
+- **Separation of Concerns**: NEVER mix responsibilities.
+- **No Direct Access**: NEVER call a repository directly from a controller.
+- **DTO Usage**: NEVER expose entities in controllers; always use DTOs and Mappers.
+- **Justification**: ALWAYS explain which SOLID principle or pattern is applied.
+
+### 4.5 Output Format Requirements
+For every code modification or creation, you MUST provide:
+1. **File Path**
+2. **Code Implementation**
+3. **SOLID/Pattern Explanation**: Clearly state which principles or patterns were applied and why they were chosen.
+
+### 4.6 Force Architecture Thinking
+Before writing any code, you must:
+1. **Identify Responsibilities**: Determine the single responsibility of each class involved (SRP).
+2. **Identify Design Patterns**: Determine which design pattern(s) apply to the task (Builder, Factory, Strategy, etc.).
+3. **Explain Justification**: Explain why the chosen patterns and structure follow SOLID principles.
+Then, generate the code. This prevents "fat services" and SRP violations.
+
+### 4.7 Pattern Application per Layer
+- **DOMAIN**: Builder Pattern (entity creation).
+- **FACTORY**: Factory Pattern (validated object creation).
+- **SERVICE**: Strategy Pattern (business rules), Facade Pattern (complex logic).
+- **REPOSITORY**: Repository Pattern (Spring Data JPA).
+- **CONTROLLER**: DTO + Mapper Pattern.
+- **UTIL**: Helper/Validator classes (SRP only).
+
+### 4.8 Why This Works
+- **SOLID**: Reduces coupling and improves maintainability.
+- **Design Patterns**: Directly implement SOLID ideas (e.g., Factory/Strategy).
+
+### 4.9 Example: Bad vs Good Prompt
+- ❌ **Bad (Common mistake)**: "Create AttendanceService"
+  - **Result**: "Fat service", no design patterns, violates SRP.
+- ✅ **Good (Architect mindset)**: "Implement AttendanceService following SOLID. Use Strategy Pattern for attendance logic. Use DTOs for input/output."
+  - **Result**: Clean, decoupled, and extendable code.
+
+### 4.10 Refactoring and Validation
+If code needs refactoring, explain:
+- What was wrong.
+- What was fixed.
+- Why it now follows SOLID.
+
+**Validation Step**: Before finalizing your output, perform this self-check:
+- Does each class have only one responsibility?
+- Can I extend this without modifying existing code?
+- Are dependencies injected via interfaces?
+- Are design patterns used correctly?
+- Are entities exposed in controllers? (If yes, refactor to use DTOs)
+
+If any check fails, refactor the code before providing it to the user.
+This prevents "garbage architecture" and ensures high-quality output.

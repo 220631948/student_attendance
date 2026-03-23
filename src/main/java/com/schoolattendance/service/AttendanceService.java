@@ -2,39 +2,29 @@ package com.schoolattendance.service;
 
 import com.schoolattendance.domain.Attendance;
 import com.schoolattendance.domain.Scholar;
-import com.schoolattendance.repository.AttendanceRepository;
-import com.schoolattendance.strategy.AttendanceStrategy;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
+import org.springframework.security.access.prepost.PreAuthorize;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Service class for Attendance business logic.
- * SOLID Principle: Dependency Inversion (DIP) - depends on AttendanceRepository and AttendanceStrategy interfaces.
- * SOLID Principle: Single Responsibility (SRP) - handles attendance-related business logic.
+ * Interface for Attendance management (DIP).
  */
-@Service
-public class AttendanceService {
-    private final AttendanceRepository repository;
-    private final AttendanceStrategy strategy;
+public interface AttendanceService {
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    double calculateScholarAttendance(Scholar scholar);
 
-    @Autowired
-    public AttendanceService(AttendanceRepository repository, AttendanceStrategy strategy) {
-        this.repository = repository;
-        this.strategy = strategy;
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    List<Attendance> getAllAttendance();
 
-    public double calculateScholarAttendance(Scholar scholar) {
-        List<Attendance> attendanceList = repository.findByScholar(scholar);
-        return strategy.calculate(attendanceList);
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    List<Attendance> getAttendancesByDate(LocalDate date);
 
-    public List<Attendance> getAllAttendance() {
-        return repository.findAll();
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    Attendance save(Attendance attendance);
 
-    public Attendance save(Attendance attendance) {
-        return repository.save(attendance);
-    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+    List<Attendance> saveAll(List<Attendance> attendances);
+
+    @PreAuthorize("hasRole('ADMIN')")
+    void deleteAttendance(String attendanceId);
 }

@@ -16,24 +16,18 @@ import com.schoolattendance.util.Helper;
 public class Scholar {
     @Id
     @Column(length = 20)
-    private final String cemisNumber;
-    private final String firstName;
-    private final String lastName;
-    private final String grade;
-    private final String email;
+    private String cemisNumber;
+    private String firstName;
+    private String lastName;
+    private String grade;
+    private String email;
 
     @Lob
     @Column(columnDefinition = "LONGBLOB")
-    private final byte[] photo;
+    private byte[] photo;
 
     // JPA requires a no-arg constructor
-    protected Scholar() {
-        this.cemisNumber = null;
-        this.firstName = null;
-        this.lastName = null;
-        this.grade = null;
-        this.email = null;
-        this.photo = null;
+    public Scholar() {
     }
 
     private Scholar(Builder builder) {
