@@ -1,145 +1,121 @@
 # School Attendance System
 
-A production-ready Spring Boot 3 based School Attendance Management System designed with **SOLID principles**, **Clean Architecture**, and **Design Patterns**.
+Modern Spring Boot + React/Vite stack for primary school attendance, grade-aware access, and automated detention
+workflows.
 
-## 🏗️ Architecture & Design
+## Overview
 
-This project follows a strict **Layered Architecture**:
-`Controller → Service Interface → Service Implementation → Repository → Domain`
+This repository contains a production-style reference implementation of a school attendance platform. The backend is
+Spring Boot 3 with Flyway, JWT auth, and layered architecture. The frontend is a minimal React 19 + Vite dashboard that
+consumes the REST API and demonstrates the core flows.
 
-### Design Patterns Applied
-- **Builder Pattern**: Used for all domain entities and DTOs to ensure mandatory attribute validation and flexible construction.
-- **Factory Pattern**: Centralized, validated entity creation (e.g., `UserFactory`, `ScholarFactory`).
-- **Strategy Pattern**: Used for interchangeable attendance calculation algorithms (e.g., `AttendanceStrategy`).
-- **Facade Pattern**: Used for complex logic like automated detention management (`DetentionFacade`).
-- **Repository Pattern**: Abstracts data access using Spring Data JPA.
-- **Chain of Responsibility**: Implemented via Spring Security's `SecurityFilterChain`.
-- **DTO/Mapper Pattern**: Strict separation between the web layer and the domain layer.
+## Highlights
 
-### SOLID Implementation
-- **SRP**: Each class has exactly one reason to change (e.g., `JwtService` only handles token lifecycle).
-- **OCP**: System is open for extension via interfaces and polymorphism but closed for modification.
-- **LSP**: All implementations are interchangeable with their interfaces (e.g., `ScholarServiceImpl` for `ScholarService`).
-- **ISP**: Small, purpose-specific interfaces are used throughout the project.
-- **DIP**: High-level modules depend on abstractions. **Constructor Injection** is used exclusively.
+- JWT authentication with access and refresh tokens, plus session-scoped storage in the browser.
+- Role-based access control with teacher-grade scoping and admin superpowers.
+- Clean layering: controller → service → repository → domain with DTO mappers and validation.
+- Automated seeding of realistic scholars, modules, attendance history, and detention eligibility.
+- Observability via Spring Boot Actuator and Prometheus metrics; structured JSON logging.
+- Docker Compose templates for one-command local stacks (backend, frontend, MySQL).
 
----
+## Tech stack
 
-## 🚀 Features
-- **Stateless JWT Authentication**: Secure, stateless login and registration.
-- **Server-Stored Refresh Tokens**: Revocable, rotating refresh tokens for enhanced security.
-- **Method-Level RBAC**: Fine-grained access control using `@PreAuthorize` on service methods.
-- **Automated Detention Management**: Automatic detention assignment based on attendance records.
-- **Flyway Migrations**: Versioned database schema management.
-- **Dockerized**: Easy deployment with multi-stage Docker builds and Docker Compose.
-- **Observability**: Spring Boot Actuator and Prometheus integration.
-- **JSON Logging**: Structured logging for production environments.
+The project uses a small, focused toolchain.
 
----
+- Backend: Java 21, Spring Boot 3.2, Spring Security, JPA, Flyway, JWT (jjwt), Prometheus metrics.
+- Frontend: React 19, Vite 8, React Router, Lucide icons, Framer Motion.
+- Database: MySQL 8 (H2 for tests), Flyway migrations.
+- Tooling: Maven, ESLint, Dockerfile + docker-compose templates.
 
-## 🛠️ Getting Started
+## Architecture in plain words
 
-### Prerequisites
-- **Java JDK 21**
-- **Apache Maven 3.8+**
-- **Node.js 18+** (for frontend development)
-- **Docker & Docker Compose**
-- **MySQL 8.0** (if running locally without Docker)
+Requests land on REST controllers, pass through services for business rules, and reach repositories for persistence. DTO
+mappers keep HTTP payloads separate from domain objects. JWT middleware secures routes; teachers can only act within
+their assigned grade. A startup runner seeds users, modules, scholars, recent attendance, and detentions so dashboards
+have data on first boot. Actuator exposes health and Prometheus endpoints for monitoring.
 
-### Required Environment Variables
-Ensure the following environment variables are set before running the application:
+## Prerequisites
 
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `MYSQL_ROOT_PASSWORD` | Password for the MySQL root user | `password` |
-| `APP_JWT_SECRET` | Base64-encoded secret for JWT signing | `openssl rand -base64 64` |
-| `APP_CORS_ALLOWED_ORIGIN` | Allowed origin for CORS | `http://localhost:5173` |
+Install the following before running locally:
 
-### Generation of APP_JWT_SECRET
-To generate a secure 512-bit secret for production:
-```bash
-openssl rand -base64 64
-```
+- Java 21 and Maven 3.8+
+- Node.js 18+ and npm
+- MySQL 8 (or Docker if you prefer containers)
+- Docker Desktop (optional, for Compose workflow)
 
----
+## Configuration
 
-## 🏗️ Build & Run
+Environment variables control secrets and connectivity. Copy `.env.example` and fill values that differ from defaults.
 
-### Docker Compose (Recommended)
-1. Copy `.env.example` to `.env` and fill in the values.
-2. Run the system:
-```bash
-docker compose up --build
-```
-This will start:
-- **Backend** (Spring Boot) on `http://localhost:8080`
-- **Frontend** (React + Nginx) on `http://localhost:5173`
-- **Database** (MySQL) on `http://localhost:3306`
+- `MYSQL_ROOT_PASSWORD`: MySQL root password when running via Compose.
+- `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`: Database connection for the
+  backend.
+- `JWT_SECRET`: Base64-encoded signing key for access tokens.
+- `CORS_ALLOWED_ORIGIN`: Allowed origin for the frontend (defaults to `http://localhost:5173`).
 
-### Local Development
+## Quick start (local dev)
 
-#### Backend
-1. **Database**: Ensure MySQL is running and create the `school_attendance` database.
-2. **Build & Run**:
-```bash
-export APP_JWT_SECRET=your_secret_here
-mvn spring-boot:run
-```
+Run backend and frontend separately for fast iteration.
 
-#### Frontend
-1. **Install Dependencies**:
-```bash
-cd frontend
-npm install
-```
-2. **Run Dev Server**:
-```bash
-npm run dev
-```
-The frontend is pre-configured with a Vite proxy to forward `/auth` and `/api` requests to the backend on port 8080.
+1. Start MySQL and create database `school_attendance`.
+2. In the repo root, export `JWT_SECRET` and `CORS_ALLOWED_ORIGIN` as needed, then run `mvn spring-boot:run`.
+3. In `frontend/`, install deps with `npm install` and start the dev server with `npm run dev` (served on
+   `http://localhost:5173`).
+4. Log in with seeded users (see `SEEDER.md`) and explore `/dashboard` and `/scholars`.
 
-### Run Tests
-```bash
-mvn test
-```
+## Quick start (Docker Compose)
 
----
+The provided Compose file is disabled to avoid accidental runs. To use it:
 
-## 📋 Database Seeder
-The project includes an automatic database seeder for development and testing. See [SEEDER.md](./SEEDER.md) for detailed credentials and data distribution information.
+1. Rename `docker-compose.disabled.yml` to `docker-compose.yml` and `Dockerfile.disabled` to `Dockerfile` (root and
+   `frontend/`).
+2. Set `MYSQL_ROOT_PASSWORD`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGIN` in your shell or a `.env` file.
+3. Run `docker compose up --build` to launch MySQL, the backend on port 8080, and the frontend on port 5173.
 
----
+## How it works (Ralph-friendly)
 
-## 📊 Observability & Monitoring
-- **Health Check**: `GET /actuator/health`
-- **Prometheus Metrics**: `GET /actuator/prometheus`
-- **Logging**:
-  - `dev` profile: Human-readable console logs.
-  - `prod` profile: Structured JSON logs via Logstash encoder.
+- You sign up or log in and get two tokens: one for now and one for later (refresh).
+- Every request carries the access token; if it expires, the refresh token swaps it for a new one.
+- Teachers only see and mark the grade that matches their username (teacher1 → Grade 1, etc.).
+- A startup helper preloads students, subjects, and five days of attendance so charts are never empty.
+- The frontend talks to `/auth` and `/api/*` endpoints, shows a dashboard, and keeps your session in `sessionStorage`.
 
----
+## API essentials
 
-## 🛡️ Security & RBAC
-| Role | Permissions |
-| :--- | :--- |
-| **ADMIN** | Full access to Scholars, Attendance, and Detention management. |
-| **TEACHER** | View Scholars, View/Mark Attendance. Cannot delete Scholars or Attendance records. |
+Use these endpoints for smoke testing.
 
-Endpoints are secured by default. Unauthorized requests (missing or invalid JWT) return a consistent `401 Unauthorized` JSON envelope.
+- Auth: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`.
+- Scholars: `GET /api/scholars/all`, `POST /api/scholars/create`, `PUT /api/scholars/update/{cemisNumber}`,
+  `DELETE /api/scholars/delete/{cemisNumber}`.
+- Attendance: `GET /api/attendances/date?date=YYYY-MM-DD`, `POST /api/attendances/mark`,
+  `POST /api/attendances/batch-mark`, `DELETE /api/attendances/delete/{attendanceId}`.
+- Modules: `GET /api/modules/all`, `POST /api/modules/create`, `GET /api/modules/read/{moduleCode}`,
+  `DELETE /api/modules/delete/{moduleCode}`.
+- Detentions: `POST /api/detentions/process/{cemisNumber}`.
+- Ops: `GET /actuator/health`, `GET /actuator/prometheus`.
 
----
+## Testing
 
-## 🧪 Error Response Envelope
-All API errors return a consistent JSON structure:
-```json
-{
-  "timestamp": "2026-03-18T10:30:00Z",
-  "status": 400,
-  "error": "Bad Request",
-  "message": "Validation failed",
-  "path": "/api/scholars/create",
-  "fieldErrors": [
-    { "field": "email", "message": "invalid email format" }
-  ]
-}
-```
+- Backend: `mvn test` (uses H2 in-memory DB and Spring Security test helpers).
+- Frontend: `npm run lint` (ESLint). Add tests alongside components as needed.
+
+## Seeder reference
+
+Startup seeding is enabled by default. See [SEEDER.md](./SEEDER.md) for seeded users, grades, and attendance
+distribution.
+
+## Project layout
+
+A quick map to orient new contributors.
+
+- Backend: `src/main/java/com/schoolattendance` (controllers, services, mappers, factories, strategies).
+- Config: `src/main/resources/application.yml` and `application-prod.yml` for env-specific overrides.
+- Frontend: `frontend/src` (React app), `frontend/vite.config.js` (dev proxy), `frontend/src/auth/tokenStore.js` (
+  session storage auth).
+- Build outputs (safe to delete): `target/`, `frontend/dist/`, `frontend/node_modules/`.
+
+## Next steps
+
+- Swap `sessionStorage` for HttpOnly cookies if you harden auth for production.
+- Add frontend tests around protected routes and dashboard data fetching.
+- Connect real analytics (Grafana) to the Prometheus endpoint for dashboards.
